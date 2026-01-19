@@ -21,9 +21,9 @@ const DashboardScreen = ({ navigation }) => {
     const handleClaim = async () => {
         navigation.navigate('ClaimReward')
     };
-    
+
     const handleHistory = () => {
-        
+
         navigation.navigate('ClaimsHistoryHome')
         // Alert.alert('History', 'Navigate to History Screen\n(Tap to implement navigation)');
         // TODO: navigation.navigate('History');
@@ -33,17 +33,37 @@ const DashboardScreen = ({ navigation }) => {
         <ScrollView style={styles.container}>
             {/* <Text style={styles.title}>Dashboard</Text> */}
             <CustomHeader
-                title={'Dashboard'}
-                leftIcon={''}
-                leftonPress={
-                    async () => {
-                        await AsyncStorage.clear()
-                        navigation.reset({
-                            index: 0,
-                            routes: [{ name: 'LoginScreen' }],
-                        });
-                    }
-                } />
+                title="Dashboard"
+                leftIcon=""
+                leftonPress={() => {
+                    Alert.alert(
+                        'Logout',
+                        'Are you sure you want to logout?',
+                        [
+                            {
+                                text: 'Cancel',
+                                style: 'cancel',
+                            },
+                            {
+                                text: 'OK',
+                                style: 'destructive',
+                                onPress: async () => {
+                                    try {
+                                        await AsyncStorage.clear();
+                                        navigation.reset({
+                                            index: 0,
+                                            routes: [{ name: 'LoginScreen' }],
+                                        });
+                                    } catch (error) {
+                                        console.log('Logout error:', error);
+                                    }
+                                },
+                            },
+                        ],
+                        { cancelable: true }
+                    );
+                }}
+            />
             <View style={styles.buttonsContainer}>
                 <TouchableOpacity
                     style={[styles.button, styles.claimButton]}
@@ -113,7 +133,7 @@ const styles = StyleSheet.create({
     },
     buttonsContainer: {
         gap: 15,
-        padding:20
+        padding: 20
     },
     button: {
         padding: 18,
