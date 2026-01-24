@@ -23,10 +23,13 @@ const ClaimSuccess = ({ navigation, route }) => {
         <View style={{ flex: 1 }}>
             <CustomHeader
                 title="Claim Created"
-                leftonPress={() => navigation.goBack()}
+                leftonPress={() => navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'DashboardScreen' }],
+                })}
             />
 
-            <ScrollView contentContainerStyle={styles.container}>
+            <ScrollView style={styles.container}>
                 {/* SUCCESS CARD */}
                 <View style={styles.successCard}>
                     <Text style={styles.checkIcon}>✓</Text>
@@ -66,7 +69,7 @@ const ClaimSuccess = ({ navigation, route }) => {
                 <TouchableOpacity
                     style={styles.uploadBtn}
                     onPress={() => {
-                         navigation.reset({
+                        navigation.reset({
                             index: 0,
                             routes: [{ name: 'DashboardScreen' }],
                         });
@@ -80,8 +83,13 @@ const ClaimSuccess = ({ navigation, route }) => {
 };
 const styles = StyleSheet.create({
     container: {
-        padding: 16,
+        padding: 20,
         backgroundColor: '#f5f5f5',
+        marginTop: -30, zIndex: 100,
+        overflow: 'hidden',
+        borderRadius: 20
+
+
     },
 
     successCard: {
@@ -153,7 +161,7 @@ const styles = StyleSheet.create({
     },
 
     uploadBtn: {
-        backgroundColor: '#2b6cb0',
+        backgroundColor: '#007AFF',
         paddingVertical: 14,
         borderRadius: 8,
         alignItems: 'center',

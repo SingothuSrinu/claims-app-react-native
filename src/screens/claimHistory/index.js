@@ -41,6 +41,8 @@ const ClaimsHistoryHome = ({ navigation }) => {
           labelField="name"
           valueField="name"
           value={selectedClaimant}
+          search
+          searchPlaceholder='claim'
           placeholder="All Claims"
           onChange={item => setSelectedClaimant(item.name)}
           style={styles.dropdown}
@@ -81,8 +83,11 @@ const ClaimsHistoryHome = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
+    padding: 20,
     backgroundColor: '#f5f5f5',
+    marginTop: -30,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30
   },
 
   infoBox: {
@@ -114,7 +119,7 @@ const styles = StyleSheet.create({
   },
 
   primaryBtn: {
-    backgroundColor: '#2b6cb0',
+    backgroundColor: '#007AFF',
     paddingVertical: 14,
     borderRadius: 8,
     alignItems: 'center',

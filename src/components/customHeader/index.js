@@ -9,7 +9,7 @@ const { width } = Dimensions.get('window');
 const CustomHeader = (props) => {
     const { title, leftIcon, leftonPress, rightIcon, rightonPress, leftIconsStyles } = props
     return (
-        <View style={{ width: width,paddingHorizontal:15, alignSelf: 'center', alignItems: 'center', height: 67, flexDirection: 'row',backgroundColor:'blue' }}>
+        <View style={{ width: width,paddingHorizontal:15, alignSelf: 'center', alignItems: 'center', height: 67+30, flexDirection: 'row',backgroundColor:'#007AFF',paddingBottom:30 }}>
             <TouchableOpacity onPress={() => leftonPress()} style={{ width: '15%', }}>
                 <Image source={leftIcon ? leftIcon : Images.backArrow} style={{ width: 12, height: 24, resizeMode: 'contain', tintColor: 'white', ...leftIconsStyles, }} />
             </TouchableOpacity>

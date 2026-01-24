@@ -78,8 +78,11 @@ const ClaimsHistoryList = ({ navigation, route }) => {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flex: 1,padding:20,
     backgroundColor: '#fff',
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    marginTop: -30
   },
 
   headerRow: {

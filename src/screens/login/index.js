@@ -8,7 +8,9 @@ import {
     StyleSheet,
     Alert,
     ActivityIndicator,
+    Image,
 } from 'react-native';
+import Images from '../../asserts/images';
 
 // Dummy API function simulating async call
 const mockLoginApi = (email, password) => {
@@ -33,7 +35,7 @@ const LoginScreen = ({ navigation }) => {
     const [emailError, setEmailError] = useState('');
     const [passwordError, setPasswordError] = useState('');
     const [loading, setLoading] = useState(false);
-
+    const [isVisible, setIsVisible] = useState(false)
     const validateForm = () => {
         let isValid = true;
         setEmailError('');
@@ -70,36 +72,53 @@ const LoginScreen = ({ navigation }) => {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>Login Screen</Text>
+            <Text style={styles.title}>Welcome Back</Text>
+            <Text style={styles.title2}>Sign in to access your claims</Text>
+            <View style={{ borderRadius: 8, backgroundColor: 'white', padding: 30, elevation: 2, gap: 18, }}>
+                <View>
+                    <Text style={styles.title3}>Email Address</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: '#ddd', paddingVertical: 4, paddingHorizontal: 8, borderRadius: 8, }}>
+                        <Image source={Images.email} style={{ height: 22, width: 20, resizeMode: 'contain', tintColor: 'black' }} />
+                        <TextInput
+                            style={[styles.input, emailError ? styles.inputError : null]}
+                            placeholder="Email"
+                            placeholderTextColor={'#ddd'}
+                            value={email}
+                            onChangeText={setEmail}
+                            keyboardType="email-address"
+                            autoCapitalize="none"
+                        />
+                    </View>
+                    {emailError ? <Text style={styles.error}>{emailError}</Text> : null}
+                </View>
+                <View>
+                    <Text style={styles.title3}>Password</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: '#ddd', paddingVertical: 4, paddingHorizontal: 8, borderRadius: 8, }}>
+                        <Image source={Images.lockedcomputer} style={{ height: 22, width: 22, resizeMode: 'contain', tintColor: 'black' }} />
+                        <TextInput
+                            style={[styles.input, passwordError ? styles.inputError : null]}
+                            placeholderTextColor={'#ddd'}
+                            placeholder="Password"
+                            value={password}
+                            onChangeText={setPassword}
+                            secureTextEntry={isVisible}
+                        />
+                        <TouchableOpacity style={{ padding: 4, }} onPress={() => setIsVisible(!isVisible)}>
+                            <Image source={!isVisible ? Images.eye : Images.hide} style={{ height: 22, width: 22, resizeMode: 'contain', tintColor: 'black' }} />
+                        </TouchableOpacity>
+                    </View>
+                    {passwordError ? <Text style={styles.error}>{passwordError}</Text> : null}
+                </View>
 
-            <TextInput
-                style={[styles.input, emailError ? styles.inputError : null]}
-                placeholder="Email"
-                placeholderTextColor={'#ddd'}
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-            />
-            {emailError ? <Text style={styles.error}>{emailError}</Text> : null}
-
-            <TextInput
-                style={[styles.input, passwordError ? styles.inputError : null]}
-                placeholderTextColor={'#ddd'}
-                placeholder="Password"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-            />
-            {passwordError ? <Text style={styles.error}>{passwordError}</Text> : null}
-
-            <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
-                {loading ? (
-                    <ActivityIndicator color="#fff" />
-                ) : (
-                    <Text style={styles.buttonText}>Login</Text>
-                )}
-            </TouchableOpacity>
+                <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
+                    {loading ? (
+                        <ActivityIndicator color="#fff" />
+                    ) : (
+                        <Text style={styles.buttonText}>Sign In</Text>
+                    )}
+                </TouchableOpacity>
+                <Text style={styles.buttonText2}>Forgot your password</Text>
+            </View>
         </View>
     );
 };
@@ -109,23 +128,32 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         padding: 20,
-        backgroundColor: '#f5f5f5',
+        backgroundColor: 'white',
     },
     title: {
         fontSize: 24,
         fontWeight: 'bold',
         textAlign: 'center',
-        marginBottom: 30,
+        marginBottom: 5,
+    },
+    title2: {
+        fontSize: 14,
+        fontWeight: '400',
+        marginBottom: 24,
+        textAlign: 'center',
+    },
+    title3: {
+        fontSize: 14,
+        fontWeight: '400',
+        marginBottom: 5,
+        color: 'black'
     },
     input: {
-        borderWidth: 1,
-        borderColor: '#ddd',
-        padding: 15,
-        borderRadius: 8,
+        flex: 1,
         backgroundColor: '#fff',
-        marginBottom: 10,
+        // marginBottom: 10,
         fontSize: 16,
-        color:'black'
+        color: 'black'
     },
     inputError: {
         borderColor: '#ff4444',
@@ -145,6 +173,12 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 18,
         fontWeight: 'bold',
+    },
+    buttonText2: {
+        color: '#007AFF',
+        fontSize: 16,
+        // fontWeight: 'bold',
+        textAlign: 'center'
     },
 });
 

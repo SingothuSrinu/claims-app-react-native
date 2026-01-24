@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
     View,
     Text,
@@ -7,31 +7,65 @@ import {
     Alert,
     ActivityIndicator,
     ScrollView,
+    NativeModules, // 1. Import NativeModules
+    Image,
+    PermissionsAndroid,
+    Platform,         // Added to show the preview
 } from 'react-native';
-import CustomHeader from '../../components/customHeader'
+import CustomHeader from '../../components/customHeader';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Images from '../../asserts/images';
 
+// 2. Destructure your CameraModule
+const { CameraModule } = NativeModules;
 
 const DashboardScreen = ({ navigation }) => {
     const [claimsData, setClaimsData] = useState(null);
-    const [loading, setLoading] = useState(true);
     const [claiming, setClaiming] = useState(false);
-
+    const [capturedImage, setCapturedImage] = useState(null); // To store the image URI
 
     const handleClaim = async () => {
-        navigation.navigate('ClaimReward')
+        navigation.navigate('ClaimReward');
     };
 
     const handleHistory = () => {
-
-        navigation.navigate('ClaimsHistoryHome')
-        // Alert.alert('History', 'Navigate to History Screen\n(Tap to implement navigation)');
-        // TODO: navigation.navigate('History');
+        navigation.navigate('ClaimsHistoryHome');
     };
+
+    // 3. New Function to trigger the Native Camera
+    const openNativeCamera = async () => {
+        try {
+            if (Platform.OS === 'android') {
+                const granted = await PermissionsAndroid.request(
+                    PermissionsAndroid.PERMISSIONS.CAMERA,
+                    {
+                        title: "Camera Permission",
+                        message: "This app needs access to your camera to take photos.",
+                        buttonNeutral: "Ask Me Later",
+                        buttonNegative: "Cancel",
+                        buttonPositive: "OK"
+                    }
+                );
+
+                if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+                    Alert.alert("Permission Denied", "Camera permission is required to use this feature.");
+                    return;
+                }
+            }
+
+            // If permission is granted, call the native module
+            const imageUri = await CameraModule.captureImage();
+            setCapturedImage(imageUri);
+
+        } catch (error) {
+            console.error(error);
+            Alert.alert('Camera Error', error.message);
+        }
+    };
+
 
     return (
         <ScrollView style={styles.container}>
-            {/* <Text style={styles.title}>Dashboard</Text> */}
             <CustomHeader
                 title="Dashboard"
                 leftIcon=""
@@ -40,10 +74,7 @@ const DashboardScreen = ({ navigation }) => {
                         'Logout',
                         'Are you sure you want to logout?',
                         [
-                            {
-                                text: 'Cancel',
-                                style: 'cancel',
-                            },
+                            { text: 'Cancel', style: 'cancel' },
                             {
                                 text: 'OK',
                                 style: 'destructive',
@@ -64,21 +95,49 @@ const DashboardScreen = ({ navigation }) => {
                     );
                 }}
             />
+
             <View style={styles.buttonsContainer}>
+                <View style={styles.previewContainer2}>
+                    <Image source={Images.user} style={{ height: 40, width: 40, resizeMode: 'contain' }} />
+                    <View>
+                        <Text style={{ color: 'black', fontSize: 14, fontWeight: '600' }}>Welcome back,</Text>
+                        <Text style={{ color: 'black', fontSize: 18, fontWeight: 'bold' }}>Srinu S</Text>
+                    </View>
+                </View>
+                {/* 4. Display the captured image if it exists */}
+                        <Text style={{ color: 'black', fontSize: 18, fontWeight: 'bold' }}>Quick Actions</Text>
+                {capturedImage && (
+                    <View style={styles.previewContainer}>
+                        <Text style={styles.cardTitle}>Last Capture:</Text>
+                        <Image source={{ uri: capturedImage }} style={styles.previewImage} />
+                    </View>
+                )}
+
+                {/* 5. Add Camera Button */}
+                {/* <TouchableOpacity
+                    style={[styles.button, styles.cameraButton]}
+                    onPress={openNativeCamera}
+                >
+                    <Text style={styles.buttonText}>Open Native Camera</Text>
+                </TouchableOpacity> */}
+
                 <TouchableOpacity
                     style={[styles.button, styles.claimButton]}
                     onPress={handleClaim}
-                    disabled={claiming || claimsData?.available === 0}
                 >
-                    {claiming ? (
-                        <ActivityIndicator color="#fff" />
-                    ) : (
+                    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                        <Image source={Images.gift} style={{ height: 18, width: 18, resizeMode: 'contain', tintColor: '#fff' }} />
                         <Text style={styles.buttonText}>Claim Reward</Text>
-                    )}
+                    </View>
+                    <Image source={Images.backArrow} style={{ height: 18, width: 18, resizeMode: 'contain', tintColor: '#fff', alignSelf: 'flex-end', transform: [{ rotate: '180deg' }] }} />
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.button} onPress={handleHistory}>
-                    <Text style={styles.buttonText}>View History</Text>
+                    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                        <Image source={Images.history} style={{ height: 18, width: 18, resizeMode: 'contain', tintColor: '#fff' }} />
+                        <Text style={styles.buttonText}>View History</Text>
+                    </View>
+                    <Image source={Images.backArrow} style={{ height: 18, width: 18, resizeMode: 'contain', tintColor: '#fff', alignSelf: 'flex-end', transform: [{ rotate: '180deg' }] }} />
                 </TouchableOpacity>
             </View>
         </ScrollView>
@@ -88,76 +147,65 @@ const DashboardScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#f5f5f5',
-        // padding: 20,
-    },
-    centerContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: '#f5f5f5',
-    },
-    title: {
-        fontSize: 28,
-        fontWeight: 'bold',
-        textAlign: 'center',
-        marginBottom: 30,
-        color: '#333',
-    },
-    statsCard: {
         backgroundColor: '#fff',
-        padding: 20,
-        borderRadius: 12,
-        marginBottom: 25,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 8,
-        elevation: 5,
     },
     cardTitle: {
         fontSize: 18,
         fontWeight: '600',
-        marginBottom: 15,
+        marginBottom: 10,
         color: '#007AFF',
     },
-    stat: {
-        fontSize: 16,
-        marginBottom: 5,
-        color: '#333',
-    },
-    lastClaim: {
-        fontSize: 14,
-        color: '#666',
-        marginTop: 10,
-    },
     buttonsContainer: {
-        gap: 15,
-        padding: 20
+        gap: 15,flex:1,
+        padding: 20,
+        marginTop: -30,
+        backgroundColor: 'white', overflow: 'hidden',
+        // borderRadius:30,
+        borderTopLeftRadius: 30,
+        borderTopRightRadius: 30
     },
     button: {
-        padding: 18,
+        padding: 12, flex: 1,
         borderRadius: 12,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
         alignItems: 'center',
         backgroundColor: '#007AFF',
-        shadowColor: '#007AFF',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
         elevation: 6,
     },
     claimButton: {
         backgroundColor: '#34C759',
+    },
+    cameraButton: {
+        backgroundColor: '#FF9500', // Orange color for camera
     },
     buttonText: {
         color: '#fff',
         fontSize: 18,
         fontWeight: 'bold',
     },
-    loadingText: {
-        marginTop: 10,
-        fontSize: 16,
-        color: '#666',
+    previewContainer: {
+        backgroundColor: '#fff',
+        padding: 15,
+        borderRadius: 12,
+        alignItems: 'center',
+        marginBottom: 10,
+        elevation: 3,
+    },
+    previewContainer2: {
+        backgroundColor: '#fff',
+        flexDirection: 'row', gap: 12,
+        padding: 15,
+        borderRadius: 12,
+        // alignItems: 'center',
+        marginBottom: 10,
+        elevation: 3,
+    },
+    previewImage: {
+        width: '100%',
+        height: 200,
+        borderRadius: 8,
+        resizeMode: 'cover',
     },
 });
 

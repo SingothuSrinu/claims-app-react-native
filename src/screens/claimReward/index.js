@@ -59,7 +59,7 @@ const ClaimReward = ({ navigation }) => {
                             placeholder="Select date"
                             value={treatedDate}
                             editable={false}
-                            placeholderTextColor={'#ddd'}
+                            placeholderTextColor={'#aaa'}
                             style={styles.input}
                         />
                         <View style={styles.iconBox}>
@@ -97,7 +97,7 @@ const ClaimReward = ({ navigation }) => {
                     <TextInput
                         placeholder="Enter amount"
                         value={amount}
-                        placeholderTextColor={'#ddd'}
+                        placeholderTextColor={'#aaa'}
                         onChangeText={setAmount}
                         keyboardType="decimal-pad"
                         style={styles.input}
@@ -159,7 +159,12 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#f5f5f5',
-        padding: 16,
+        padding: 20,
+         marginTop: -30,
+        backgroundColor: 'white', overflow: 'hidden',
+        // borderRadius:30,
+        borderTopLeftRadius: 30,
+        borderTopRightRadius: 30
     },
 
     infoBox: {
@@ -194,6 +199,7 @@ const styles = StyleSheet.create({
         borderColor: '#ddd',
         backgroundColor: '#fff',
         padding: 14,
+        // height:'100%',
         borderRadius: 8,
         fontSize: 16,
         color: '#000',
